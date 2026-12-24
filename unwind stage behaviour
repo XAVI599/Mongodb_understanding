@@ -14,3 +14,46 @@ With preserveNullAndEmptyArrays: true, documents where the field is null,
 missing or [] are passed on once instead of being dropped.
 
   { $unwind: { path: "$tags", preserveNullAndEmptyArrays: true } }
+
+Note: null is NOT the same as [null].
+By default null is dropped, while [null] passes one document on.
+
+----------------------------------------------------------------------
+Test data
+
+db.unwind_test.insertMany([
+  { _id: 1, tags: null },
+  { _id: 2, tags: ["sql", null, "linux", null] },
+  { _id: 3, tags: [null] },
+  { _id: 4, tags: [] },
+  { _id: 5 }
+])
+
+----------------------------------------------------------------------
+Query 1: default
+
+db.unwind_test.aggregate([ { $unwind: "$tags" } ])
+
+Output:
+  { _id: 2, tags: 'sql' }
+  { _id: 2, tags: null }
+  { _id: 2, tags: 'linux' }
+  { _id: 2, tags: null }
+  { _id: 3, tags: null }
+
+----------------------------------------------------------------------
+Query 2: preserve null, missing and empty array
+
+db.unwind_test.aggregate([
+  { $unwind: { path: "$tags", preserveNullAndEmptyArrays: true } }
+])
+
+Output:
+  { _id: 1, tags: null }
+  { _id: 2, tags: 'sql' }
+  { _id: 2, tags: null }
+  { _id: 2, tags: 'linux' }
+  { _id: 2, tags: null }
+  { _id: 3, tags: null }
+  { _id: 4 }              <- [] had no element, so the field is removed
+  { _id: 5 }
