@@ -1,0 +1,16 @@
+MongoDB $unwind - how field values are treated
+
++--------------------------+------------------+------------------------------------+
+| Field value              | Treated as       | Documents passed on                |
++--------------------------+------------------+------------------------------------+
+| ["a", "b"]               | the array itself | one per element (2)                |
+| ["a", null] or [null]    | the array itself | one per element, null included     |
+| "a", 20, true, {...}     | ["a"] etc.       | 1                                  |
+| null, missing, []        | []               | 0 (dropped)                        |
++--------------------------+------------------+------------------------------------+
+
+Exception:
+With preserveNullAndEmptyArrays: true, documents where the field is null,
+missing or [] are passed on once instead of being dropped.
+
+  { $unwind: { path: "$tags", preserveNullAndEmptyArrays: true } }
