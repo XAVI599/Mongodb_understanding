@@ -1,0 +1,104 @@
+MONGODB AGGREGATION: SINGLE-INPUT (UNARY) OPERATORS
+===================================================
+"Unary" is not an official MongoDB category. These are the expression
+operators that work on one input. Newer versions may add more, and some
+need a recent server version.
+
+To try any expression without a collection:
+
+  db.aggregate([
+    { $documents: [ {} ] },
+    { $project: { result: { $abs: -5 } } }
+  ])
+
+
+MATH
+  { $abs: -5 }                  // 5
+  { $ceil: 4.2 }                // 5
+  { $floor: 4.8 }               // 4
+  { $round: 4.6 }               // 5
+  { $trunc: 4.6 }               // 4
+  { $sqrt: 16 }                 // 4
+  { $exp: 1 }                   // 2.718...
+  { $ln: 1 }                    // 0
+  { $log10: 1000 }              // 3
+
+BOOLEAN AND BITWISE
+  { $not: [ true ] }            // false
+  { $bitNot: 5 }                // -6
+
+STRING
+  { $toUpper: "abc" }           // "ABC"
+  { $toLower: "ABC" }           // "abc"
+  { $strLenCP: "café" }         // 4
+  { $strLenBytes: "café" }      // 5
+  { $trim:  { input: "  hi  " } }   // "hi"
+  { $ltrim: { input: "  hi  " } }   // "hi  "
+  { $rtrim: { input: "  hi  " } }   // "  hi"
+
+ARRAY (double brackets mean "one argument that is an array")
+  { $size: [ [3, 1, 2] ] }            // 3
+  { $isArray: [ [1] ] }               // true
+  { $first: [ [3, 1, 2] ] }           // 3
+  { $last: [ [3, 1, 2] ] }            // 2
+  { $reverseArray: [ [1, 2, 3] ] }    // [3, 2, 1]
+  { $allElementsTrue: [ [1, 0] ] }    // false
+  { $anyElementTrue: [ [1, 0] ] }     // true
+
+OBJECT
+  { $objectToArray: { $literal: { x: 1 } } }      // [ { k: "x", v: 1 } ]
+  { $arrayToObject: { $literal: [["x", 1]] } }    // { x: 1 }
+
+TYPE AND CONVERSION
+  { $type: "hi" }               // "string"
+  { $isNumber: 5 }              // true
+  { $toString: 5 }              // "5"
+  { $toInt: "42" }              // 42
+  { $toLong: "42" }             // 64-bit 42
+  { $toDouble: "4.5" }          // 4.5
+  { $toDecimal: "4.5" }         // Decimal128 4.5
+  { $toBool: 0 }                // false
+  { $toDate: "2026-12-25" }     // date
+  { $toObjectId: "507f1f77bcf86cd799439011" }          // ObjectId
+  { $toUUID: "550e8400-e29b-41d4-a716-446655440000" }  // UUID
+
+DATE PARTS (using d = ISODate("2026-12-25T10:30:45.123Z"))
+  { $year: d }                  // 2026
+  { $month: d }                 // 12
+  { $dayOfMonth: d }            // 25
+  { $dayOfWeek: d }             // 6   (Sunday = 1)
+  { $dayOfYear: d }             // 359
+  { $week: d }                  // 51
+  { $hour: d }                  // 10
+  { $minute: d }                // 30
+  { $second: d }                // 45
+  { $millisecond: d }           // 123
+  { $isoWeek: d }               // 52
+  { $isoWeekYear: d }           // 2026
+  { $isoDayOfWeek: d }          // 5   (Monday = 1)
+
+TIMESTAMP
+  { $tsSecond: Timestamp({ t: 100, i: 1 }) }      // 100
+  { $tsIncrement: Timestamp({ t: 100, i: 1 }) }   // 1
+
+TRIGONOMETRY (angles in radians)
+  { $sin: 0 }                   // 0
+  { $cos: 0 }                   // 1
+  { $tan: 0 }                   // 0
+  { $asin: 1 }                  // 1.5708
+  { $acos: 1 }                  // 0
+  { $atan: 1 }                  // 0.7854
+  { $sinh: 0 }                  // 0
+  { $cosh: 0 }                  // 1
+  { $tanh: 0 }                  // 0
+  { $asinh: 0 }                 // 0
+  { $acosh: 1 }                 // 0
+  { $atanh: 0 }                 // 0
+  { $degreesToRadians: 180 }    // 3.14159...
+  { $radiansToDegrees: 3.141592653589793 }   // 180
+
+SIZE, HASH AND LITERAL
+  { $binarySize: "abc" }        // 3
+  { $bsonSize: "$$ROOT" }       // size of the document in bytes
+  { $toHashedIndexKey: "abc" }  // a 64-bit hash
+  { $literal: "$a" }            // the text "$a", not a field
