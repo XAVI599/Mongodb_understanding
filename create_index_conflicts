@@ -1,0 +1,18 @@
+MongoDB: createIndex conflict rules
+
++---+------------+-------------+-----------+------------------------------+
+| # | Index name | Key pattern | Options*  | Result                       |
++---+------------+-------------+-----------+------------------------------+
+| 1 | Same       | Same        | Same      | No error (already exists)    |
+| 2 | Same       | Different   | Any       | IndexKeySpecsConflict        |
+| 3 | Same       | Same        | Different | IndexKeySpecsConflict        |
+| 4 | Different  | Same        | Same      | IndexOptionsConflict         |
+| 5 | Different  | Same        | Different | New index created            |
+| 6 | Different  | Different   | Any       | New index created            |
++---+------------+-------------+-----------+------------------------------+
+
+* Options that count:     unique, sparse, partialFilterExpression, collation
+  Options that don't:     name, background, hidden, expireAfterSeconds
+
+Note: unique and sparse count from MongoDB 5.0 onwards.
+A unique index can still fail to build if the data has duplicates.
